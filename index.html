@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Productividad Diaria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101820;
+    --surface:#172431;
+    --surface-2:#1d2c3a;
+    --border:#2a3b4c;
+    --text:#e8edf2;
+    --muted:#8fa1b3;
+    --productivo:#2e9e6b;
+    --productivo-bg:#16332686;
+    --no-productivo:#d3564a;
+    --no-productivo-bg:#3a1f1f86;
+    --peso:#d9a441;
+    --focus:#5aa9e6;
+    --radius:10px;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    padding:32px 16px 80px;
+  }
+
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+  }
+
+  header.hero{
+    margin-bottom:40px;
+  }
+
+  header.hero .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    letter-spacing:.08em;
+    color:var(--peso);
+    text-transform:uppercase;
+  }
+
+  header.hero h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(28px, 5vw, 40px);
+    font-weight:700;
+    margin:8px 0 12px;
+    letter-spacing:-0.02em;
+  }
+
+  header.hero p{
+    color:var(--muted);
+    max-width:56ch;
+    margin:0;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:28px;
+    margin-bottom:24px;
+  }
+
+  .card h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:20px;
+    margin:0 0 4px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .card h2 .step{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--bg);
+    background:var(--peso);
+    padding:2px 8px;
+    border-radius:999px;
+  }
+
+  .card .hint{
+    color:var(--muted);
+    font-size:13px;
+    margin:0 0 20px;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+
+  .field{
+    margin-bottom:16px;
+  }
+
+  .field.full{
+    grid-column:1 / -1;
+  }
+
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:500;
+    margin-bottom:6px;
+    color:var(--muted);
+  }
+
+  label .req{
+    color:var(--no-productivo);
+  }
+
+  input, select, textarea{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px 12px;
+    border-radius:8px;
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+  }
+
+  textarea{
+    resize:vertical;
+    min-height:64px;
+  }
+
+  input:focus, select:focus, textarea:focus{
+    outline:2px solid var(--focus);
+    outline-offset:1px;
+    border-color:var(--focus);
+  }
+
+  input:invalid:not(:placeholder-shown){
+    border-color:var(--no-productivo);
+  }
+
+  .checkbox-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .checkbox-row input{
+    width:18px;
+    height:18px;
+    accent-color:var(--productivo);
+  }
+
+  .checkbox-row label{
+    margin:0;
+    color:var(--text);
+  }
+
+  button{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:11px 20px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    background:var(--focus);
+    color:#0b1620;
+    transition:filter .15s ease;
+  }
+
+  button:hover{ filter:brightness(1.1); }
+
+  button.secondary{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text);
+  }
+
+  .btn-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+
+  .sql-box{
+    background:#0c1319;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:16px;
+    margin-top:16px;
+    position:relative;
+  }
+
+  .sql-box .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin-bottom:8px;
+    display:block;
+  }
+
+  .sql-box pre{
+    margin:0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:#9fe6b4;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .sql-box .copy-btn{
+    position:absolute;
+    top:12px;
+    right:12px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--muted);
+    font-size:12px;
+    padding:4px 10px;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--productivo);
+    color:#08150e;
+    font-weight:600;
+    font-size:14px;
+    padding:12px 20px;
+    border-radius:8px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  .pill-select{
+    display:flex;
+    gap:10px;
+  }
+
+  .pill-select label{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px;
+    cursor:pointer;
+    color:var(--muted);
+    font-size:13px;
+    margin:0;
+  }
+
+  .pill-select input{
+    display:none;
+    width:auto;
+  }
+
+  .pill-select input:checked + span{
+    font-weight:600;
+  }
+
+  .pill-select label:has(input:checked).productivo{
+    background:var(--productivo-bg);
+    border-color:var(--productivo);
+    color:#9fe6b4;
+  }
+
+  .pill-select label:has(input:checked).no-productivo{
+    background:var(--no-productivo-bg);
+    border-color:var(--no-productivo);
+    color:#f3b0a8;
+  }
+
+  @media (max-width:600px){
+    .grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">// registro_horario · postgresql</div>
+    <h1>Registro de Productividad Diaria</h1>
+    <p>Lleva el control de en qué usas cada hora del día: qué hiciste, si se cumplió, si fue productivo y qué tanto peso tiene en tu rutina.</p>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- SECCIÓN 1: Registrar el día -->
+  <!-- ============================================================ -->
+  <section class="card">
+    <h2><span class="step">1</span> Registrar día</h2>
+    <p class="hint">Crea el día una sola vez. Anota el <strong>id_dia</strong> que te devuelva la base de datos para usarlo en el paso 2.</p>
+
+    <form id="form-dia" novalidate>
+      <div class="grid">
+        <div class="field">
+          <label for="fecha">Fecha <span class="req">*</span></label>
+          <input type="date" id="fecha" name="fecha" required>
+        </div>
+        <div class="field">
+          <label for="dia_semana">Día de la semana <span class="req">*</span></label>
+          <select id="dia_semana" name="dia_semana" required>
+            <option value="" disabled selected>Selecciona...</option>
+            <option>LUNES</option>
+            <option>MARTES</option>
+            <option>MIERCOLES</option>
+            <option>JUEVES</option>
+            <option>VIERNES</option>
+            <option>SABADO</option>
+            <option>DOMINGO</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit">Generar INSERT del día</button>
+      </div>
+      <div class="sql-box">
+        <span class="label">SQL generado</span>
+        <button type="button" class="copy-btn" data-copy-target="sql-dia">Copiar</button>
+        <pre id="sql-dia">-- completa el formulario y presiona "Generar INSERT del día"</pre>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECCIÓN 2: Registrar actividad + productividad + peso -->
+  <!-- ============================================================ -->
+  <section class="card">
+    <h2><span class="step">2</span> Registrar actividad de una hora</h2>
+    <p class="hint">Usa el <strong>id_dia</strong> del paso anterior. Esto genera 3 sentencias: una para <code>actividad</code>, una para <code>productividad</code> y una para <code>peso</code>.</p>
+
+    <form id="form-actividad" novalidate>
+      <div class="grid">
+        <div class="field">
+          <label for="id_dia">ID del día <span class="req">*</span></label>
+          <input type="number" id="id_dia" name="id_dia" min="1" required placeholder="Ej: 1">
+        </div>
+        <div class="field">
+          <label for="hora">Hora <span class="req">*</span></label>
+          <input type="time" id="hora" name="hora" required>
+        </div>
+        <div class="field full">
+          <label for="nombre_actividad">Actividad <span class="req">*</span></label>
+          <input type="text" id="nombre_actividad" name="nombre_actividad" required maxlength="150" placeholder="Ej: Trabajo, Dormir, Pasando clases...">
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <div class="checkbox-row">
+            <input type="checkbox" id="realizado" name="realizado">
+            <label for="realizado" style="margin:0;">Se realizó</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="valor_peso">Peso (1-10) <span class="req">*</span></label>
+          <input type="number" id="valor_peso" name="valor_peso" min="1" max="10" required placeholder="Ej: 7">
+        </div>
+
+        <div class="field full">
+          <label>¿Es productivo? <span class="req">*</span></label>
+          <div class="pill-select">
+            <label class="productivo">
+              <input type="radio" name="es_productivo" value="Productivo" required>
+              <span>✓ Productivo</span>
+            </label>
+            <label class="no-productivo">
+              <input type="radio" name="es_productivo" value="No productivo">
+              <span>✕ No productivo</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field full">
+          <label for="comentario_productividad">Comentario (productividad)</label>
+          <textarea id="comentario_productividad" name="comentario_productividad" placeholder="¿Por qué fue o no productivo?"></textarea>
+        </div>
+
+        <div class="field full">
+          <label for="comentario_peso">Comentario (peso)</label>
+          <textarea id="comentario_peso" name="comentario_peso" placeholder="¿Por qué tiene este nivel de importancia?"></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit">Generar INSERTs</button>
+        <button type="reset" class="secondary">Limpiar</button>
+      </div>
+
+      <div class="sql-box">
+        <span class="label">SQL generado — actividad, productividad y peso</span>
+        <button type="button" class="copy-btn" data-copy-target="sql-actividad">Copiar</button>
+        <pre id="sql-actividad">-- completa el formulario y presiona "Generar INSERTs"</pre>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECCIÓN 3: Consultar / filtrar -->
+  <!-- ============================================================ -->
+  <section class="card">
+    <h2><span class="step">3</span> Consultar registros</h2>
+    <p class="hint">Filtra el horario completo por ID de día o por fecha exacta.</p>
+
+    <form id="form-buscar" novalidate>
+      <div class="grid">
+        <div class="field">
+          <label for="buscar_id_dia">Buscar por ID de día</label>
+          <input type="number" id="buscar_id_dia" name="buscar_id_dia" min="1" placeholder="Ej: 1">
+        </div>
+        <div class="field">
+          <label for="buscar_fecha">Buscar por fecha</label>
+          <input type="date" id="buscar_fecha" name="buscar_fecha">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit">Generar SELECT</button>
+      </div>
+
+      <div class="sql-box">
+        <span class="label">SQL generado</span>
+        <button type="button" class="copy-btn" data-copy-target="sql-buscar">Copiar</button>
+        <pre id="sql-buscar">-- elige un ID de día o una fecha y presiona "Generar SELECT"</pre>
+      </div>
+    </form>
+  </section>
+
+</div>
+
+<div class="toast" id="toast">Copiado al portapapeles</div>
+
+<script>
+  function escaparTexto(valor){
+    return String(valor).replace(/'/g, "''");
+  }
+
+  function mostrarToast(msg){
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  // ---- Formulario 1: dias ----
+  document.getElementById('form-dia').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!this.checkValidity()){ this.reportValidity(); return; }
+
+    const fecha = document.getElementById('fecha').value;
+    const diaSemana = document.getElementById('dia_semana').value;
+
+    const sql = `INSERT INTO dias (fecha, dia_semana)
+VALUES ('${fecha}', '${escaparTexto(diaSemana)}')
+RETURNING id_dia;`;
+
+    document.getElementById('sql-dia').textContent = sql;
+  });
+
+  // ---- Formulario 2: actividad + productividad + peso ----
+  document.getElementById('form-actividad').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!this.checkValidity()){ this.reportValidity(); return; }
+
+    const idDia = document.getElementById('id_dia').value;
+    const hora = document.getElementById('hora').value;
+    const nombreActividad = document.getElementById('nombre_actividad').value;
+    const realizado = document.getElementById('realizado').checked;
+    const esProductivo = document.querySelector('input[name="es_productivo"]:checked');
+    const comentarioProd = document.getElementById('comentario_productividad').value;
+    const valorPeso = document.getElementById('valor_peso').value;
+    const comentarioPeso = document.getElementById('comentario_peso').value;
+
+    if (!esProductivo){
+      alert('Selecciona si la actividad fue productiva o no.');
+      return;
+    }
+
+    const sql = `-- 1) Se inserta la actividad y se obtiene su id_actividad generado
+INSERT INTO actividad (hora, nombre_actividad, realizado, id_dia)
+VALUES ('${hora}', '${escaparTexto(nombreActividad)}', ${realizado}, ${idDia})
+RETURNING id_actividad;
+
+-- 2) Con ese id_actividad (reemplaza <ID_ACTIVIDAD> por el valor devuelto arriba)
+INSERT INTO productividad (es_productivo, comentario_productividad, id_actividad, id_dia)
+VALUES ('${escaparTexto(esProductivo.value)}', '${escaparTexto(comentarioProd)}', <ID_ACTIVIDAD>, ${idDia});
+
+-- 3) Y el peso, usando el mismo id_actividad
+INSERT INTO peso (valor_peso, comentario_peso, id_actividad, id_dia)
+VALUES (${valorPeso}, '${escaparTexto(comentarioPeso)}', <ID_ACTIVIDAD>, ${idDia});`;
+
+    document.getElementById('sql-actividad').textContent = sql;
+  });
+
+  // ---- Formulario 3: consultas ----
+  document.getElementById('form-buscar').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const idDia = document.getElementById('buscar_id_dia').value;
+    const fecha = document.getElementById('buscar_fecha').value;
+
+    let sql;
+    if (idDia){
+      sql = `SELECT * FROM horario_completo
+WHERE id_dia = ${idDia}
+ORDER BY hora;`;
+    } else if (fecha){
+      sql = `SELECT * FROM horario_completo
+WHERE fecha = '${fecha}'
+ORDER BY hora;`;
+    } else {
+      alert('Ingresa un ID de día o una fecha para buscar.');
+      return;
+    }
+
+    document.getElementById('sql-buscar').textContent = sql;
+  });
+
+  // ---- Botones de copiar ----
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function(){
+      const target = document.getElementById(this.dataset.copyTarget);
+      navigator.clipboard.writeText(target.textContent).then(() => {
+        mostrarToast('Copiado al portapapeles');
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
